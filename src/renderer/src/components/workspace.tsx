@@ -4401,7 +4401,7 @@ export interface MdFindRange {
   start: number
 }
 
-/** 扫描 root 内全部命中（导出供测试）。跳过 script/style（防御性）。 */
+/** 扫描 root 内全部命中（导出供测试）。跳过 script/style（防御性）与复制按钮文案（UI 控件不参与内容查找）。 */
 export function scanFindMatches(root: ParentNode, query: string): MdFindRange[] {
   if (!query) return []
   const needle = query.toLowerCase()
@@ -4409,7 +4409,9 @@ export function scanFindMatches(root: ParentNode, query: string): MdFindRange[] 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentElement
-      if (parent && (parent.tagName === "SCRIPT" || parent.tagName === "STYLE")) return NodeFilter.FILTER_REJECT
+      if (!parent) return NodeFilter.FILTER_ACCEPT
+      if (parent.tagName === "SCRIPT" || parent.tagName === "STYLE") return NodeFilter.FILTER_REJECT
+      if (parent.closest(".md-copy")) return NodeFilter.FILTER_REJECT
       return NodeFilter.FILTER_ACCEPT
     },
   })
@@ -4551,19 +4553,12 @@ function useMdFind(
     const handle = setTimeout(() => {
       scan()
       mo = new MutationObserver((changes) => {
-        // 复制按钮换图标不影响正文。仅当增删了匹配文案时更新计数，不打断阅读。
+        // 复制按钮文案不参与内容查找（scanFindMatches 已排除 .md-copy），其变更直接忽略。
         const copyOnly = changes.every(({ target }) =>
           target instanceof Element && target.closest(".md-copy"),
         )
-        if (copyOnly) {
-          const needle = query.toLowerCase()
-          const affectsMatch = changes.some(({ addedNodes, removedNodes }) =>
-            [...addedNodes, ...removedNodes].some(n => n.textContent?.toLowerCase().includes(needle)),
-          )
-          if (!affectsMatch) return
-        } else {
-          contentChanged = true
-        }
+        if (copyOnly) return
+        contentChanged = true
         if (scheduled) return
         scheduled = true
         queueMicrotask(() => {

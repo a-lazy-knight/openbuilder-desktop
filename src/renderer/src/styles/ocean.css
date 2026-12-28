@@ -141,9 +141,6 @@
   .error-card { background: var(--error-container); }
   .welcome-copied { color: var(--success-fg); }
 
-  /* 原 600px 内容下限在高缩放下可能超过整个可用区。 */
-  .chat-view, .guide-view { --chat-min: 0px; }
-  .file-view-wrap { --file-md-min: 0px; }
   /* 短会话从标签下方开始。超出视口后仍由 ChatView 控制跟随与翻页。 */
   .message-list-inner {
     justify-content: flex-start;
@@ -195,7 +192,6 @@
     background-color: var(--surface-container-high);
   }
   .ms-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .composer-input textarea, .focus-editor-host .cm-editor { font-size: var(--text-md); }
   .ref-chip:not(.too-large), .attach-thumb {
     background: var(--inline-bg);
     color: var(--color-code);
@@ -209,13 +205,8 @@
   .pending-option-mark.on { background: var(--accent); }
   .pending-option:disabled { opacity: 0.5; }
 
-  /* 15px × 1.6 = 24px，与气泡 20 行的裁切公式保持同步。
-     只限正文，图片、表格、代码、图表保留原宽。 */
+  /* 15px × 1.6 = 24px，与气泡 20 行的裁切公式保持同步。 */
   .markdown-body.md {
-    p:not(:has(img, picture)), li:not(:has(pre, table, img, .md-mermaid)) {
-      max-inline-size: 40em;
-      overflow-wrap: anywhere;
-    }
     /* Streamdown 的块间距不会折叠。标题前只保留标题自身的 20px。 */
     p:where(:not(:last-child)) { margin-bottom: 12px; }
     p:has(+ :is(h1, h2, h3, h4, h5, h6)) { margin-bottom: 0; }
@@ -236,7 +227,6 @@
       color: var(--icon-fg);
     }
     .md-copy > svg { flex-shrink: 0; }
-    .md-copy:focus-visible { background: var(--surface-container-high); }
     .md-copy.copied { color: var(--success-fg); }
     .md-pre { padding: 4px 14px 12px; font-size: var(--text-mono); }
     a { color: var(--color-link); text-decoration: underline; }

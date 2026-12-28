@@ -897,7 +897,7 @@ describe("FileView markdown 页面内搜索（design-find-in-page §2.3/§2.4）
     }
   })
 
-  it("复制控件切换图标时更新查找计数，不把阅读位置拉回首个命中", async () => {
+  it("复制控件文案不参与查找，切换图标不影响计数和阅读位置", async () => {
     fileContentsStub.set("/repo/doc.md", { content: "# Alpha" })
     render(<FileView absolutePath="/repo/doc.md" />)
     await screen.findAllByText("Alpha")
@@ -907,17 +907,16 @@ describe("FileView markdown 页面内搜索（design-find-in-page §2.3/§2.4）
     document.querySelector(".file-md")!.appendChild(button)
     openFindBar("/repo/doc.md")
     fireEvent.change(document.querySelector(".find-bar input")!, { target: { value: "Alpha" } })
-    await waitFor(() => expect(screen.getByText("1/2")).toBeTruthy())
+    await waitFor(() => expect(screen.getByText("1/1")).toBeTruthy())
 
     const layer = document.querySelector(".file-view") as HTMLElement
     const original = Range.prototype.getBoundingClientRect
     Range.prototype.getBoundingClientRect = () => new DOMRect(0, 100, 120, 20)
     try {
-      fireEvent.keyDown(document.querySelector(".find-bar input")!, { key: "Enter" })
-      expect(screen.getByText("2/2")).toBeTruthy()
       layer.scrollTop = 500
       button.replaceChildren(document.createElementNS("http://www.w3.org/2000/svg", "svg"))
-      await waitFor(() => expect(screen.getByText("1/1")).toBeTruthy())
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(screen.getByText("1/1")).toBeTruthy()
       expect(layer.scrollTop).toBe(500)
     } finally {
       Range.prototype.getBoundingClientRect = original
@@ -989,7 +988,8 @@ describe("FileView markdown 页面内搜索（design-find-in-page §2.3/§2.4）
   it("扫描纯函数 scanFindMatches：多节点/同节点多命中/大小写/空查询", () => {
     fileContentsStub.set("/repo/x.md", { content: "x" })
     const root = document.createElement("div")
-    root.innerHTML = "<p>Hello hello world</p><p>say HELLO</p><script>hello()</script>"
+    root.innerHTML =
+      '<p>Hello hello world</p><p>say HELLO</p><button class="md-copy">Hello</button><script>hello()</script>'
     const matches = scanFindMatches(root, "hello")
     expect(matches.length).toBe(3)
     expect(matches.map((m) => m.text)).toEqual(["Hello", "hello", "HELLO"])
